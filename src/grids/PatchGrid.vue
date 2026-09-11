@@ -100,7 +100,9 @@ import {onMounted, onUpdated, ref} from "vue";
                 <td
                     v-if="sectionsActive[idx] === 1"
                     v-for="j in section.len"
-                ></td>
+                >
+                  <div class="patch-highlight"></div>
+                </td>
                 <td
                     v-else
                     class="closed"
@@ -308,6 +310,30 @@ import {onMounted, onUpdated, ref} from "vue";
             border: 2px solid colors.$background-mid;
             cursor: auto;
           }
+      }
+    }
+  }
+
+  div.patch-highlight {
+    background: none;
+    height: 24px;
+    width: 24px;
+    margin: 2px;
+    transition: background-color 100ms;
+
+    &:hover {
+      background-color: colors.$background-dark-1;
+    }
+
+    &.selected {
+      background-color: colors.$background-mid;
+    }
+
+    &.patched {
+      background-color: colors.$tertiary;
+
+      &:hover {
+        background-color: colors.$secondary;
       }
     }
   }
