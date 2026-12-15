@@ -195,9 +195,11 @@ import {onMounted, onUpdated, ref} from "vue";
     text-wrap: nowrap;
     height: 30px;
     background-color: colors.$background-light;
-    padding: 3px 12px 0 12px;
+    padding-left: 12px;
+    padding-right: 12px;
     font-size: 10pt;
-    border-bottom: 2px solid colors.$background-light;
+    border-bottom: 2px solid colors.$background-mid;
+    border-top: 2px solid colors.$background-light;
     text-align: right;
   }
 
@@ -221,7 +223,7 @@ import {onMounted, onUpdated, ref} from "vue";
     margin-right: auto;
     text-wrap: nowrap;
     max-width: fit-content;
-    height: 30px;
+    height: 29px;
     border-radius: 5px 5px 0 0;
     transition: filter 0.2s;
 
@@ -265,7 +267,7 @@ import {onMounted, onUpdated, ref} from "vue";
   }
 
   div.closed-section-label {
-    height: 30px;
+    height: 29px;
     text-align: center;
     vertical-align: middle;
     background-color: #1c1c1c;
@@ -286,13 +288,12 @@ import {onMounted, onUpdated, ref} from "vue";
 
       tr {
         height: 30px;
-        min-height: 30px;
         border-bottom: 2px solid colors.$background-light;
       }
 
       td {
           width: 30px;
-          height: 30px;
+          height: 100%;
           border-left: 2px solid colors.$background-light;
           text-align: center;
           font-size: 10pt;
@@ -316,8 +317,8 @@ import {onMounted, onUpdated, ref} from "vue";
 
   div.patch-highlight {
     background: none;
-    height: 24px;
-    width: 24px;
+    height: 100%;
+    width: 100%;
     margin: 2px;
     transition: background-color 100ms;
 
