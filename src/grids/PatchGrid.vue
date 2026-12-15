@@ -293,7 +293,7 @@ import {onMounted, onUpdated, ref} from "vue";
 
       td {
           width: 1.85rem;
-          height: 100%;
+          height: 1.85rem;
           border-left: 0.1rem solid colors.$background-light;
           text-align: center;
           font-size: 10pt;
