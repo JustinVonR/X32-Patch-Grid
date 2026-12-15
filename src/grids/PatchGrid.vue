@@ -168,6 +168,7 @@ import {onMounted, onUpdated, ref} from "vue";
     display: flex;
     flex-direction: row;
     width: 100%;
+    height: 100%;
     border: 2px solid colors.$outline;
     overflow: auto;
     scrollbar-width: thin;
