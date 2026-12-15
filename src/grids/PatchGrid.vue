@@ -193,13 +193,13 @@ import {onMounted, onUpdated, ref} from "vue";
 
   div.row-label {
     text-wrap: nowrap;
-    height: 30px;
+    height: 1.85rem;
     background-color: colors.$background-light;
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
     font-size: 10pt;
-    border-bottom: 2px solid colors.$background-mid;
-    border-top: 2px solid colors.$background-light;
+    border-bottom: 0.1rem solid colors.$background-mid;
+    border-top: 0.1rem solid colors.$background-light;
     text-align: right;
   }
 
@@ -223,7 +223,7 @@ import {onMounted, onUpdated, ref} from "vue";
     margin-right: auto;
     text-wrap: nowrap;
     max-width: fit-content;
-    height: 29px;
+    height: 1.8rem;
     border-radius: 5px 5px 0 0;
     transition: filter 0.2s;
 
@@ -248,8 +248,8 @@ import {onMounted, onUpdated, ref} from "vue";
 
     div {
       flex: 1;
-      height: 30px;
-      min-width: 30px;
+      height: 1.85rem;
+      min-width: 1.85rem;
       text-align: center;
       vertical-align: middle;
       background-color: colors.$background-light;
@@ -267,7 +267,7 @@ import {onMounted, onUpdated, ref} from "vue";
   }
 
   div.closed-section-label {
-    height: 29px;
+    height: 1.8rem;
     text-align: center;
     vertical-align: middle;
     background-color: #1c1c1c;
@@ -280,21 +280,21 @@ import {onMounted, onUpdated, ref} from "vue";
 
   div.patch-section {
     table {
-      border-right: 2px solid colors.$background-light;
+      border-right: 0.1rem solid colors.$background-light;
       background-color: colors.$background-mid;
       border-collapse: collapse;
       border-spacing: 0;
       width: 100%;
 
       tr {
-        height: 30px;
-        border-bottom: 2px solid colors.$background-light;
+        height: 1.85rem;
+        border-bottom: 0.1rem solid colors.$background-light;
       }
 
       td {
-          width: 30px;
+          width: 1.85rem;
           height: 100%;
-          border-left: 2px solid colors.$background-light;
+          border-left: 0.1rem solid colors.$background-light;
           text-align: center;
           font-size: 10pt;
           color: colors.$outline;
@@ -308,7 +308,7 @@ import {onMounted, onUpdated, ref} from "vue";
             min-width: 0;
             font-size: 15pt;
             background-color: colors.$background-dark;
-            border: 2px solid colors.$background-mid;
+            border: 0.1rem solid colors.$background-mid;
             cursor: auto;
           }
       }
@@ -319,7 +319,6 @@ import {onMounted, onUpdated, ref} from "vue";
     background: none;
     height: 100%;
     width: 100%;
-    margin: 2px;
     transition: background-color 100ms;
 
     &:hover {
