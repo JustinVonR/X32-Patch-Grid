@@ -9,6 +9,14 @@ import {onMounted, onUpdated, ref} from "vue";
   let sectionsActive = ref([])
   let rowLabelWidth = ref(100);
 
+  let patchModel = ref([]);
+
+  for (let i = 1; i < props.tabs.length; i++) {
+    for (let j = 1; j < props.tabs[i].len; j++) {
+      patchModel.value.push(0);
+    }
+  }
+
   onMounted(() => {
     for (let i = 1; i < props.tabs.length; i++) {
       tabStartIds.value.push(tabStartIds.value[i - 1] + props.tabs[i - 1].len);
@@ -35,15 +43,55 @@ import {onMounted, onUpdated, ref} from "vue";
     updateStickyPos()
   })
 
+  // Set the top corner of the grid to hide up to the width of the row labels
+  // When vertical tabs are switched
   function updateStickyPos() {
     rowLabelWidth.value = corner.value.clientWidth;
   }
 
+  // Switch a grid section between active and inactive
   function toggleSection(idx) {
     if (sectionsActive.value[idx] === 1) {
       sectionsActive.value[idx] = 0;
     } else {
       sectionsActive.value[idx] = 1;
+    }
+  }
+
+  // Define refs for selections and patching
+  let blockMode = ref(false);
+  let hoverCol = ref(0)
+  let selectedAnchor = ref([]);
+
+  function toggleSelected(i, j) {
+    if (blockMode.value) {
+      let [currI, currJ] = selectedAnchor.value;
+      console.log(selectedAnchor.value)
+      if (currI == i && currJ == j) {
+        selectedAnchor.value = []
+        blockMode.value = false;
+        return;
+      }
+    }
+
+    selectedAnchor.value = [i, j];
+    blockMode.value = true;
+  }
+
+  function handleUIPatchChange(i, j) {
+    if (blockMode.value) {
+      let colStart = selectedAnchor.value[1];
+      for (let col = selectedAnchor.value[1]; col < hoverCol.value; col++) {
+        let rowStart = selectedAnchor.value[0] - 1;
+        patchModel.value[rowStart + (col - colStart)] = col;
+        console.log("Set:" + rowStart + col - colStart + " To: " + col);
+      }
+      blockMode.value = false;
+      selectedAnchor.value = [];
+    } else if (patchModel.value[i-1] !== j) {
+      patchModel.value[i-1] = j;
+    } else {
+      patchModel.value[i-1] = 0;
     }
   }
 
@@ -101,11 +149,26 @@ import {onMounted, onUpdated, ref} from "vue";
                     v-if="sectionsActive[idx] === 1"
                     v-for="j in section.len"
                 >
-                  <div class="patch-highlight"></div>
+                  <div
+                      :class="{
+                        'patch-highlight': true,
+                        'line-cell': (
+                            blockMode &&
+                            (j+sectionStartIds[idx] > selectedAnchor[1]) &&
+                            (i + tabStartIds[activeTabIdx] - 1 > selectedAnchor[0]) &&
+                            (j+sectionStartIds[idx] <= hoverCol) &&
+                            ((i + tabStartIds[activeTabIdx] - 1-selectedAnchor[0]) === (j+sectionStartIds[idx]-selectedAnchor[1] - 1))
+                            ),
+                        'selected-cell': (selectedAnchor[0] === i + tabStartIds[activeTabIdx] - 1 && selectedAnchor[1] === j + sectionStartIds[idx] - 1),
+                        'patched': (patchModel[i + tabStartIds[activeTabIdx] - 1-1] === j + sectionStartIds[idx] - 1 && !(selectedAnchor[0] === i + tabStartIds[activeTabIdx] - 1 && selectedAnchor[1] === j + sectionStartIds[idx] - 1))}"
+                      @click.right="toggleSelected(i + tabStartIds[activeTabIdx] - 1, j + sectionStartIds[idx] - 1)"
+                      @click.left="handleUIPatchChange(i + tabStartIds[activeTabIdx] - 1, j + sectionStartIds[idx] - 1)"
+                      @mouseover="hoverCol = j + sectionStartIds[idx]"
+                  ></div>
                 </td>
                 <td
                     v-else
-                    class="closed"
+                    :class="{closed: true, patched: (patchModel[i + tabStartIds[activeTabIdx] - 2] >= sectionStartIds[idx] && patchModel[i + tabStartIds[activeTabIdx] - 2] < sectionStartIds[idx] + section.len)}"
                 >...</td>
               </tr>
             </tbody>
@@ -299,6 +362,7 @@ import {onMounted, onUpdated, ref} from "vue";
           text-align: center;
           font-size: 10pt;
           color: colors.$outline;
+          padding: 0;
 
           &:hover {
             cursor: pointer;
@@ -311,6 +375,10 @@ import {onMounted, onUpdated, ref} from "vue";
             background-color: colors.$background-dark;
             border: 0.1rem solid colors.$background-mid;
             cursor: auto;
+
+            &.patched {
+              background-color: colors.$primary-darkened
+            }
           }
       }
     }
@@ -320,21 +388,24 @@ import {onMounted, onUpdated, ref} from "vue";
     background: none;
     height: 100%;
     width: 100%;
-    transition: background-color 100ms;
 
     &:hover {
       background-color: colors.$background-dark-1;
     }
 
-    &.selected {
-      background-color: colors.$background-mid;
+    &.selected-cell {
+      background-color: colors.$contrast-primary;
+    }
+
+    &.line-cell {
+      background-color: colors.$highlight;
     }
 
     &.patched {
-      background-color: colors.$tertiary;
+      background-color: colors.$primary;
 
       &:hover {
-        background-color: colors.$secondary;
+        background-color: colors.$primary-highlight;
       }
     }
   }
