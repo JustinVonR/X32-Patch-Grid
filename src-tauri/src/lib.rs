@@ -4,10 +4,18 @@ use rosc::{OscMessage};
 use tauri::{AppHandle, Manager, State};
 use x32_osc::ConnectionList;
 use x32_osc::ConnectionManager;
+use x32_osc::PatchType;
 use crate::x32_osc::X32OscMessage;
 
 struct AppData {
     osc_cons: ConnectionManager
+}
+
+#[tauri::command]
+async fn change_patch(state: State<'_, AppData>, patch_type: PatchType, data: Vec<u8>) -> Result<(), String> {
+    println!("{:?}", patch_type);
+    println!("{:?}", data);
+    Ok(())
 }
 
 #[tauri::command]
@@ -63,7 +71,7 @@ pub fn run() {
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![scan, connect, disconnect, get_connections, fetch])
+        .invoke_handler(tauri::generate_handler![scan, connect, disconnect, get_connections, fetch, change_patch])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

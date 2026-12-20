@@ -20,7 +20,7 @@
 </script>
 
 <template>
-  <PatchGrid :tabs="inTabs" :sections="inSections"></PatchGrid>
+  <PatchGrid :tabs="inTabs" :sections="inSections" type="Input"></PatchGrid>
 </template>
 
 <style scoped lang="scss">

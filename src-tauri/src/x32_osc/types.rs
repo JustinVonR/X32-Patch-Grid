@@ -1,11 +1,17 @@
 mod x32_message;
 
 use rosc::OscMessage;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::net::IpAddr;
 use tokio::sync::oneshot;
 
 pub use x32_message::*;
+
+#[derive(Debug, Serialize, Deserialize)]
+pub enum PatchType {
+    Input,
+    Output,
+}
 
 #[derive(Debug, Serialize)]
 pub struct X32Console {

@@ -1,7 +1,8 @@
 <script setup>
 import {onMounted, onUpdated, ref} from "vue";
+import {invoke} from '@tauri-apps/api/core';
 
-  const props = defineProps(['tabs', 'sections']);
+  const props = defineProps(['tabs', 'sections', 'type']);
   let activeTabIdx = ref(0);
 
   let tabStartIds = ref([1]);
@@ -10,12 +11,6 @@ import {onMounted, onUpdated, ref} from "vue";
   let rowLabelWidth = ref(100);
 
   let patchModel = ref([]);
-
-  for (let i = 1; i < props.tabs.length; i++) {
-    for (let j = 1; j < props.tabs[i].len; j++) {
-      patchModel.value.push(0);
-    }
-  }
 
   onMounted(() => {
     for (let i = 1; i < props.tabs.length; i++) {
@@ -28,6 +23,14 @@ import {onMounted, onUpdated, ref} from "vue";
 
     for (let i = 0; i < props.sections.length; i++) {
       sectionsActive.value.push(1);
+    }
+
+    for (let i = 0; i < props.tabs.length; i++) {
+      console.log("Initializing for tab")
+      for (let j = 0; j < props.tabs[i].len; j++) {
+        patchModel.value.push(0);
+        console.log("Initialized row")
+      }
     }
 
     updateStickyPos()
@@ -78,7 +81,10 @@ import {onMounted, onUpdated, ref} from "vue";
     blockMode.value = true;
   }
 
-  function handleUIPatchChange(i, j) {
+  async function handleUIPatchChange(i, j) {
+    // Take a backup of previous patch settings in case invocation of Rust returns an error
+    let prev = patchModel.value;
+
     if (blockMode.value) {
       let colStart = selectedAnchor.value[1];
       for (let col = selectedAnchor.value[1]; col < hoverCol.value; col++) {
@@ -93,6 +99,12 @@ import {onMounted, onUpdated, ref} from "vue";
     } else {
       patchModel.value[i-1] = 0;
     }
+    invoke('change_patch', {patchType: props.type, data: patchModel.value}).catch((err) => {
+      // TODO: Design better error dialog at some point
+      // Reset change and display error if invocation fails
+      patchModel.value = prev;
+      window.alert(err);
+    });
   }
 
 </script>

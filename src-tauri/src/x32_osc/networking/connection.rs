@@ -101,7 +101,7 @@ impl Connection {
         // Bind socket and connect to console IP
         let socket = bind_and_config(interface.ip).await?;
         socket.connect(SocketAddr::new(console.ip, 10023)).await?;
-        
+
         let new_connection = Self {
             shared_state: Arc::new(ConnectionState::new(app, socket)),
             console,
