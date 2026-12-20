@@ -2,8 +2,8 @@ use std::cmp::PartialEq;
 use tauri::AppHandle;
 use crate::x32_osc::{CommandError, CommandResult, ConnectionManager};
 use crate::x32_osc::patch_model::patch_types::{InputAuxBlock, InputBlock};
-use crate::x32_osc::patch_model::patch_types::InputAuxBlock::UIN1_6;
-use crate::x32_osc::patch_model::patch_types::InputBlock::UIN1_8;
+use crate::x32_osc::patch_model::patch_types::InputAuxBlock::*;
+use crate::x32_osc::patch_model::patch_types::InputBlock::*;
 
 mod patch_types;
 
@@ -15,6 +15,17 @@ struct InputModel {
     block_25: InputBlock,
     block_aux: InputAuxBlock,
     user_in: [u8; 32],
+}
+
+impl PartialEq<Self> for InputModel {
+    fn eq(&self, other: &Self) -> bool {
+        self.block_1 == other.block_1
+            && self.block_9 == other.block_9
+            && self.block_17 == other.block_17
+            && self.block_25 == other.block_25
+            && self.block_aux == other.block_aux
+            && self.user_in == other.user_in
+    }
 }
 
 impl InputModel {
@@ -31,99 +42,60 @@ impl InputModel {
     }
 
     fn convert(grid_patch: Vec<u8>) -> CommandResult<Self> {
-        let mut blocks: [u8; 5] = [0; 5];
-        let mut user_blocks_used: [bool; 4] = [false; 4];
-        let mut user: [u8; 32] = [0; 32];
+        ui_inputs_valid(&grid_patch)?;
 
-        // Normal Input Blocks, use user inputs only where needed to leave them for auxes
-        for i in 0..4 {
-            let valid_block = {
-                // Block starts at a multiple of 8
-                if (grid_patch[i*8]-1)%8 == 0 {
-                    let mut valid = true;
-                    for j in 1..8 {
-                        // Block must have 8 consecutive patch selections
-                        if (grid_patch[i*8+j] == grid_patch[i*8+j-1]+1) {
-                            continue;
-                        } else {
-                            valid = false;
-                            break;
-                        }
-                    }
-                    valid
+        let mut user_block_assigned = [false; 4];
+        let mut ip_blocks = [InputBlock::UIN1_8; 4];
+        let mut aux_block = InputAuxBlock::AUX1_6;
+
+        // Check whether AUX needs user input space, make AUX patch
+        // TODO: Maybe use slicing instead of iterating?
+        let aux_start = grid_patch[32];
+        let mut valid = true;
+        let mut count = 0;
+        let aux_valid_block = if InputAuxBlock::validate_start_num(aux_start).is_ok() {
+            for i in 1..6 {
+                if (grid_patch[32 + i] == grid_patch[32 + i - 1] + 1) && (grid_patch[32 + i - 1] != 0) {
+                    count += 1;
+                } else if grid_patch[32 + i] == 0 {
+                    continue;
                 } else {
-                    false
-                }
-            };
-
-            if valid_block {
-                blocks[i] = grid_patch[i*8] / 8;
-            } else {
-                user_blocks_used[i] = true;
-                for j in 0..8 {
-                    user[i*8+j] = grid_patch[i*8+j];
+                    valid = false;
                 }
             }
-        }
+            valid && InputAuxBlock::matching(aux_start, count).is_ok()
+        } else { false };
 
-        let valid_aux_block = {
-            // Block starts at a multiple of 8
-            if (grid_patch[32]-1)%8 == 0 {
-                let mut valid = true;
-                let mut last_off = false;
-                let mut num_patched = 1;
-                for j in 1..6 {
-                    // Block must have 2, 4, or 6 consecutive patch selections
-                    if (grid_patch[32+j] == grid_patch[32+j-1]+1 && !last_off) {
-                        num_patched += 1;
-                        continue;
-                    } else if grid_patch[32+j] == 0 {
-                        last_off = true;
-                        continue;
-                    } else {
-                        valid = false;
-                        break;
-                    }
-                }
-                valid && (num_patched % 2) == 0
-            } else {
-                false
-            }
-        };
-
-        if valid_aux_block {
-            blocks[4] = grid_patch[32] / 8;
+        if aux_valid_block {
+            aux_block = InputAuxBlock::matching(aux_start, count).expect("Already checked validity");
         } else {
-            if user_blocks_used.iter().all(|x| *x) {
-                return Err(CommandError::InvalidOp("Not enough user blocks to patch! Please patch at least one block of inputs or aux inputs in order!".to_owned()));
-            }
 
-            let idx = user_blocks_used.iter().position(|x| !(*x)).expect("Should have unused user blocks, not all were used above.");
-
-            for j in 0..6 {
-                user[idx*8+j] = grid_patch[32+j];
-            }
         }
 
-        Ok(InputModel {
-            block_1: blocks[0],
-            block_9: blocks[1],
-            block_17: blocks[2],
-            block_25: blocks[3],
-            block_aux: blocks[4],
-            user_in: user.clone(),
-        })
+        // Check other blocks, use block patching if possible.
+        // Try to use corresponding (same numbers) user input block first then fall back to next available
+
+
+        Err(CommandError::InvalidOp("Convert not implemented".to_owned()))
     }
 }
 
-impl PartialEq<Self> for InputModel {
-    fn eq(&self, other: &Self) -> bool {
-        self.block_1 == other.block_1
-        && self.block_9 == other.block_9
-        && self.block_17 == other.block_17
-        && self.block_25 == other.block_25
-        && self.block_aux == other.block_aux
-        && self.user_in == other.user_in
+fn ui_inputs_valid(grid_patch: &Vec<u8>) -> CommandResult<()> {
+    if grid_patch.len() != 38 {
+        Err(CommandError::InvalidOp("Wrong number of inputs specified!".to_owned()))
+    } else {
+        let mut valid = true;
+
+        for i in 0..grid_patch.len() {
+            if grid_patch[i] > 168 {
+                valid = false;
+            }
+        }
+        if valid {
+            Ok(())
+        } else {
+            Err(CommandError::InvalidOp("Input settings must match user input numbers (0-168)".to_owned()))
+        }
     }
 }
 
@@ -149,6 +121,15 @@ impl PatchModel {
     fn update_from_console() {
 
     }
+}
+
+fn ascending(patch: Vec<u8>, start: usize, len: usize) -> bool {
+    for i in start..(start + len) {
+        if patch[i] != patch[i - 1] + 1 {
+            return false;
+        }
+    }
+    true
 }
 
 mod tests {
