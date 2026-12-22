@@ -60,10 +60,8 @@ impl InputModel {
 
         // Check whether AUX ins can be patched as a block, assign first user block if needed
         let mut aux_needs_user = true;
-        let mut aux_user_len: u8 = 0;
         {let aux_ins = &grid_patch[32..38];
         if let Ok(n) = num_consecutive(aux_ins) {
-            aux_user_len = n;
             if let Ok(block_val) = InputAuxBlock::matching(aux_ins[0], n) {
                 aux_block = block_val;
                 aux_needs_user = false;
@@ -71,13 +69,17 @@ impl InputModel {
         }
 
         if aux_needs_user {
+            let needed_len = aux_ins.iter().rposition(|&x| x > 0u8).unwrap_or_else(|| 5) + 1;
             user_block_assigned[0] = true;
-            aux_block = match aux_user_len {
+            aux_block = match needed_len {
                 1 | 2 => InputAuxBlock::UIN1_2,
                 3 | 4 => InputAuxBlock::UIN1_4,
                 _ => InputAuxBlock::UIN1_6
             };
-            for i in 0..aux_user_len as usize {
+
+            let block_len = if needed_len % 2 == 0 {needed_len} else {needed_len + 1};
+
+            for i in 0..block_len {
                 user_in[i] = aux_ins[i];
             }
         }}
@@ -108,10 +110,10 @@ impl InputModel {
 
                 let block_num = block_used.clone();
                 ip_blocks[i] = match block_num {
-                    0 => InputBlock::UIN1_8,
-                    1 => InputBlock::UIN9_16,
-                    2 => InputBlock::UIN17_24,
-                    3 => InputBlock::UIN25_32,
+                    0 => UIN1_8,
+                    1 => UIN9_16,
+                    2 => UIN17_24,
+                    3 => UIN25_32,
                     _ => unreachable!()
                 };
 

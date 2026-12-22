@@ -189,6 +189,7 @@ async fn handle_network_replies(state: Arc<ConnectionState>) {
 
         match osc_packet {
             OscPacket::Message(msg) => {
+                println!("{:?}", msg);
                 handle_incoming_osc(state.clone(), msg).await;
             },
             // Not currently handling OSC Bundles, I don't think the X32 uses them
@@ -284,10 +285,12 @@ async fn handle_incoming_osc(state: Arc<ConnectionState>, msg: OscMessage) {
                 let mut send_queue = state.send_queue.lock().await;
 
                 let Some(curr_send) = send_queue.front() else {
+                    //TODO: Handle updates from the console that we didn't send
                     return;
                 };
 
-                if msg.addr.find(&curr_send.osc_msg.addr).is_some_and(|idx| {idx == 0}) {
+                //TODO: Is this line checking packet matches correctly??
+                if msg.addr.find(&curr_send.osc_msg.addr).is_some_and(|idx| {idx == 0}) && msg.args == curr_send.osc_msg.args {
                     let mut acked_message = send_queue.pop_front()
                         .expect("front message existence checked earlier, still holding mutex");
 
