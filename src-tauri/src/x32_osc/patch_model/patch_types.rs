@@ -85,7 +85,7 @@ impl InputBlock {
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum InputAuxBlock {
     AUX1_6,
     IN1_2,
@@ -102,7 +102,7 @@ pub enum InputAuxBlock {
     CARD1_6,
     UIN1_2,
     UIN1_4,
-    UIN1_6
+    UIN1_6,
 }
 
 impl InputAuxBlock {
@@ -127,15 +127,6 @@ impl InputAuxBlock {
         }
     }
 
-    /// Checks whether a starting user input aligned number is valid for the AUX block.
-    /// Cannot return enum variant since it also depends on length of the patch.
-    pub(crate) fn validate_start_num(start_num: u8) -> Result<(), String> {
-        match start_num {
-            161 | 1 | 33 | 81 | 129 => Ok(()),
-            _ => Err(format!("Invalid start_num for aux block: {}", start_num))
-        }
-    }
-    
     pub fn matching(start_num: u8, len: u8) -> Result<Self, String> {
         match (start_num, len) {
             (161, 6) => Ok(InputAuxBlock::AUX1_6),
@@ -149,9 +140,9 @@ impl InputAuxBlock {
             (81, 4) => Ok(InputAuxBlock::B1_4),
             (81, 6) => Ok(InputAuxBlock::B1_6),
             (129, 2) => Ok(InputAuxBlock::CARD1_2),
-            (131, 4) => Ok(InputAuxBlock::CARD1_4),
-            (131, 6) => Ok(InputAuxBlock::CARD1_6),
-            _ => Err(format!("Invalid start_num for aux block: {}", start_num))
+            (129, 4) => Ok(InputAuxBlock::CARD1_4),
+            (129, 6) => Ok(InputAuxBlock::CARD1_6),
+            _ => Err(format!("Invalid aux block: start: {}, len: {}", start_num, len))
         }
     }
 }

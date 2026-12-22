@@ -2,19 +2,24 @@ mod x32_osc;
 
 use rosc::{OscMessage};
 use tauri::{AppHandle, Manager, State};
+use tokio::sync::Mutex;
 use x32_osc::ConnectionList;
 use x32_osc::ConnectionManager;
 use x32_osc::PatchType;
-use crate::x32_osc::X32OscMessage;
+use crate::x32_osc::{PatchModel, X32OscMessage};
 
 struct AppData {
-    osc_cons: ConnectionManager
+    osc_cons: ConnectionManager,
+    patch_model: Mutex<PatchModel>,
 }
 
 #[tauri::command]
 async fn change_patch(state: State<'_, AppData>, patch_type: PatchType, data: Vec<u8>) -> Result<(), String> {
-    println!("{:?}", patch_type);
-    println!("{:?}", data);
+    let mut model = state.patch_model.lock().await;
+    let osc_list = model.update_from_ui(patch_type, data)?;
+    for msg in osc_list {
+        state.osc_cons.send_command(msg).await?;
+    }
     Ok(())
 }
 
@@ -67,6 +72,7 @@ pub fn run() {
         .setup(|app| {
             app.manage(AppData {
                 osc_cons: ConnectionManager::new(),
+                patch_model: Mutex::new(PatchModel::new()),
             });
             Ok(())
         })

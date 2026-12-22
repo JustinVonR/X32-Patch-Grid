@@ -1,5 +1,5 @@
 <script setup>
-import {onMounted, onUpdated, ref} from "vue";
+import {onMounted, onUpdated, ref, toRaw} from "vue";
 import {invoke} from '@tauri-apps/api/core';
 
   const props = defineProps(['tabs', 'sections', 'type']);
@@ -26,10 +26,8 @@ import {invoke} from '@tauri-apps/api/core';
     }
 
     for (let i = 0; i < props.tabs.length; i++) {
-      console.log("Initializing for tab")
       for (let j = 0; j < props.tabs[i].len; j++) {
         patchModel.value.push(0);
-        console.log("Initialized row")
       }
     }
 
@@ -69,7 +67,6 @@ import {invoke} from '@tauri-apps/api/core';
   function toggleSelected(i, j) {
     if (blockMode.value) {
       let [currI, currJ] = selectedAnchor.value;
-      console.log(selectedAnchor.value)
       if (currI == i && currJ == j) {
         selectedAnchor.value = []
         blockMode.value = false;
@@ -83,14 +80,13 @@ import {invoke} from '@tauri-apps/api/core';
 
   async function handleUIPatchChange(i, j) {
     // Take a backup of previous patch settings in case invocation of Rust returns an error
-    let prev = patchModel.value;
+    let prev = structuredClone(toRaw(patchModel.value));
 
     if (blockMode.value) {
       let colStart = selectedAnchor.value[1];
       for (let col = selectedAnchor.value[1]; col < hoverCol.value; col++) {
         let rowStart = selectedAnchor.value[0] - 1;
         patchModel.value[rowStart + (col - colStart)] = col;
-        console.log("Set:" + rowStart + col - colStart + " To: " + col);
       }
       blockMode.value = false;
       selectedAnchor.value = [];
@@ -102,6 +98,11 @@ import {invoke} from '@tauri-apps/api/core';
     invoke('change_patch', {patchType: props.type, data: patchModel.value}).catch((err) => {
       // TODO: Design better error dialog at some point
       // Reset change and display error if invocation fails
+      console.log("Error!: Reverting")
+      console.log("Old:")
+      console.log(prev)
+      console.log("New: ")
+      console.log(patchModel.value)
       patchModel.value = prev;
       window.alert(err);
     });
